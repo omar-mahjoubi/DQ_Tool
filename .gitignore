@@ -2,6 +2,9 @@
 __pycache__/
 *.py[cod]
 *.egg-info/
+web/node_modules/
+web/dist/
+web/*.tsbuildinfo
 
 # Virtual environments
 venv/

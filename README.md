@@ -82,11 +82,13 @@ Launch the interactive shell:
 python main.py
 ```
 
-### Run the Web App (Completeness Check Prototype)
+### Run the Web App (React + TypeScript)
 
-The API reuses the existing SQLAlchemy connectors and completeness check. From the
-project root, install the web dependencies into the existing virtual environment and
-start the API:
+The FastAPI backend reuses the existing SQLAlchemy connectors and check functions. The
+React frontend lives in `web/`. Run the API and frontend in separate terminals during
+development.
+
+Terminal 1, from the project root:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
@@ -94,11 +96,22 @@ python -m pip install -r requirements-web.txt
 python -m uvicorn api:app --reload
 ```
 
-Open `http://127.0.0.1:8000/` for the browser interface, or
-`http://127.0.0.1:8000/docs` to call `POST /checks/completeness` directly. The page
-accepts database connection details plus a table, column, optional schema, blank-string
-option, and pass threshold, then displays the row counts and pass/fail result.
-`GET /health` checks that the API process is running.
+Terminal 2, from the `web` folder (Node.js and npm are required):
+
+```powershell
+cd web
+npm install
+npm run dev
+```
+
+Open the Vite URL printed in Terminal 2. Its development server proxies API requests to
+FastAPI on port 8000. To serve the built app through FastAPI instead, run `npm run build`
+from `web`, then open `http://127.0.0.1:8000/`.
+
+The interface supports completeness checks and validity checks for allowed values,
+inclusive numeric/date ranges, and SQL `LIKE` patterns. The matching endpoints are
+`POST /checks/completeness` and `POST /checks/validity`; `GET /docs` provides interactive
+API documentation and `GET /health` checks API liveness.
 
 Example request body:
 
