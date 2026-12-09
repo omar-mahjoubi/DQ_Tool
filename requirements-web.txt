@@ -1,0 +1,3 @@
+# Install with the project's virtual environment activated.
+fastapi
+uvicorn[standard]

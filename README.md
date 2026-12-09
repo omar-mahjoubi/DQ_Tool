@@ -82,6 +82,46 @@ Launch the interactive shell:
 python main.py
 ```
 
+### Run the Web API (Completeness Check Prototype)
+
+The API reuses the existing SQLAlchemy connectors and completeness check. From the
+project root, install the web dependencies into the existing virtual environment and
+start the API:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-web.txt
+python -m uvicorn api:app --reload
+```
+
+Open `http://127.0.0.1:8000/docs` to try `POST /checks/completeness`. The endpoint
+accepts database connection details plus a table, column, optional schema, blank-string
+option, and pass threshold. It returns row counts and the pass/fail result as JSON.
+`GET /health` checks that the API process is running.
+
+Example request body:
+
+```json
+{
+  "connection": {
+    "db_type": "mysql",
+    "host": "127.0.0.1",
+    "port": 3306,
+    "user": "dq_user",
+    "password": "your-password",
+    "database": "sakila"
+  },
+  "table": "actor",
+  "column": "first_name",
+  "check_blank_strings": true,
+  "threshold": 100
+}
+```
+
+The API disposes of its SQLAlchemy engine after each check. Use HTTPS and authentication
+before exposing it beyond a trusted local environment, and avoid logging request bodies
+because they contain database credentials.
+
 You will see the `dq> ` prompt. Connect to a database first, then run checks or rule suites:
 
 ```text
