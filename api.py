@@ -1,8 +1,10 @@
 """HTTP API for running Data Quality checks."""
 
 from typing import Literal
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -15,6 +17,13 @@ app = FastAPI(
     description="Run data quality checks against MySQL, Oracle, and SQL Server.",
     version="0.1.0",
 )
+WEB_PAGE = Path(__file__).parent / "web" / "index.html"
+
+
+@app.get("/", include_in_schema=False)
+def web_interface() -> FileResponse:
+    """Serve the small browser interface for the completeness endpoint."""
+    return FileResponse(WEB_PAGE)
 
 
 class ConnectionInput(BaseModel):

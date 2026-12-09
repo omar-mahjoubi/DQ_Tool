@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f2">
+  <title>Data Quality · Completeness</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17251f;
+      --muted: #65736c;
+      --line: #dfe5df;
+      --paper: #fff;
+      --canvas: #f5f6f2;
+      --green: #176b4a;
+      --green-dark: #10553a;
+      --green-soft: #e8f3ec;
+      --amber: #a86616;
+      --amber-soft: #fff3df;
+      --red: #a33d36;
+      --red-soft: #fff0ed;
+      --shadow: 0 16px 48px rgb(31 50 39 / 7%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); }
+    .shell { width: min(1080px, calc(100% - 40px)); margin: 0 auto; }
+    header { padding: 26px 0; border-bottom: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 720; letter-spacing: -.02em; }
+    .brand-mark { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 11px; background: var(--green); color: white; }
+    .brand-mark svg { width: 20px; height: 20px; }
+    .brand small { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; font-weight: 550; letter-spacing: .08em; text-transform: uppercase; }
+    main { padding: 52px 0 76px; }
+    .intro { max-width: 680px; margin-bottom: 30px; }
+    .eyebrow { margin: 0 0 10px; color: var(--green); font-size: 12px; font-weight: 750; letter-spacing: .11em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(30px, 5vw, 46px); line-height: 1.08; letter-spacing: -.045em; }
+    .intro p:last-child { max-width: 590px; margin: 14px 0 0; color: var(--muted); font-size: 16px; line-height: 1.65; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(280px, .75fr); align-items: start; gap: 22px; }
+    .card { overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); box-shadow: var(--shadow); }
+    .card-head { padding: 22px 24px 18px; border-bottom: 1px solid var(--line); }
+    .card-head h2 { margin: 0; font-size: 16px; letter-spacing: -.015em; }
+    .card-head p { margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    form { padding: 22px 24px 24px; }
+    .section-label { display: flex; align-items: center; gap: 9px; margin: 0 0 15px; color: var(--green); font-size: 11px; font-weight: 760; letter-spacing: .1em; text-transform: uppercase; }
+    .section-label span { display: grid; width: 21px; height: 21px; place-items: center; border-radius: 50%; background: var(--green-soft); font-size: 11px; letter-spacing: 0; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px 13px; }
+    .field { min-width: 0; }
+    .field.full { grid-column: 1 / -1; }
+    label { display: block; margin-bottom: 7px; font-size: 12px; font-weight: 660; }
+    .optional { color: #89948e; font-weight: 450; }
+    input, select { width: 100%; height: 42px; padding: 0 12px; border: 1px solid #d7dfd9; border-radius: 9px; outline: none; background: white; color: var(--ink); font: inherit; font-size: 13px; transition: border-color .15s, box-shadow .15s; }
+    input::placeholder { color: #a3ada7; }
+    input:focus, select:focus { border-color: #4f9874; box-shadow: 0 0 0 3px rgb(57 137 96 / 13%); }
+    .form-divider { height: 1px; margin: 22px 0; background: var(--line); }
+    .check-row { display: flex; align-items: flex-start; gap: 10px; margin-top: 17px; }
+    .check-row input { width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--green); }
+    .check-row label { margin: 0; font-size: 13px; }
+    .check-row small { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; font-weight: 450; line-height: 1.5; }
+    .submit-row { display: flex; align-items: center; gap: 13px; margin-top: 23px; }
+    button { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 9px; padding: 0 17px; border: 0; border-radius: 9px; background: var(--green); color: white; font: inherit; font-size: 13px; font-weight: 690; cursor: pointer; transition: background .15s, transform .15s; }
+    button:hover { background: var(--green-dark); }
+    button:active { transform: translateY(1px); }
+    button:disabled { cursor: wait; opacity: .7; }
+    button svg { width: 16px; height: 16px; }
+    .submit-note { color: var(--muted); font-size: 11px; }
+    .result-card { min-height: 240px; }
+    .result-body { padding: 21px 22px 23px; }
+    .empty { display: grid; min-height: 178px; place-items: center; text-align: center; }
+    .empty-icon { display: grid; width: 46px; height: 46px; margin: 0 auto 12px; place-items: center; border: 1px solid var(--line); border-radius: 14px; color: #74847b; }
+    .empty-icon svg { width: 22px; height: 22px; }
+    .empty strong { display: block; font-size: 13px; }
+    .empty p { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .status { display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 999px; font-size: 11px; font-weight: 760; letter-spacing: .045em; }
+    .status::before { width: 7px; height: 7px; border-radius: 50%; background: currentColor; content: ""; }
+    .status.pass { background: var(--green-soft); color: var(--green); }
+    .status.fail { background: var(--red-soft); color: var(--red); }
+    .status.error { background: var(--amber-soft); color: var(--amber); }
+    .result-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 19px; }
+    .result-title strong { overflow: hidden; color: var(--muted); font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+    .rate { display: flex; align-items: baseline; gap: 5px; margin-bottom: 17px; }
+    .rate strong { font-size: 42px; line-height: 1; letter-spacing: -.055em; }
+    .rate span { color: var(--muted); font-size: 13px; }
+    .meter { height: 7px; overflow: hidden; margin-bottom: 19px; border-radius: 99px; background: #edf0ec; }
+    .meter span { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--green); transition: width .45s ease; }
+    .meter span.bad { background: #c65a4d; }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: 11px; }
+    .metric { padding: 12px 10px; }
+    .metric + .metric { border-left: 1px solid var(--line); }
+    .metric span { display: block; color: var(--muted); font-size: 10px; }
+    .metric strong { display: block; margin-top: 5px; font-size: 18px; letter-spacing: -.025em; }
+    .result-foot { margin: 14px 0 0; color: var(--muted); font-size: 11px; line-height: 1.55; overflow-wrap: anywhere; }
+    .error-box { padding: 13px; border: 1px solid #f3d7ae; border-radius: 10px; background: #fffaf1; color: #75501c; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+    .privacy { display: flex; align-items: flex-start; gap: 8px; margin: 17px 2px 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
+    .privacy svg { width: 14px; height: 14px; flex: 0 0 auto; margin-top: 1px; }
+    footer { padding: 18px 0 25px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+    footer .shell { display: flex; justify-content: space-between; gap: 16px; }
+    a { color: var(--green); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    @media (max-width: 760px) {
+      main { padding-top: 36px; }
+      .layout { grid-template-columns: 1fr; }
+      .result-card { min-height: 0; }
+      .empty { min-height: 150px; }
+    }
+    @media (max-width: 480px) {
+      .shell { width: min(100% - 24px, 1080px); }
+      header { padding: 17px 0; }
+      main { padding: 29px 0 48px; }
+      .card-head { padding: 19px 18px 15px; }
+      form { padding: 19px 18px 20px; }
+      .result-body { padding: 18px; }
+      .form-grid { gap: 13px 9px; }
+      input, select { padding: 0 9px; font-size: 12px; }
+      .submit-row { align-items: flex-start; flex-direction: column; }
+      footer .shell { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="shell brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7"/><path d="M16 6h3v3"/></svg>
+      </div>
+      <div>DQ Tool<small>Data quality workspace</small></div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">Completeness check</p>
+      <h1>Know what’s missing<br>in your data.</h1>
+      <p>Connect to a database and measure how many rows have a value in the selected column. Checks run directly in your database.</p>
+    </section>
+
+    <div class="layout">
+      <section class="card" aria-labelledby="setup-title">
+        <div class="card-head">
+          <h2 id="setup-title">Configure a check</h2>
+          <p>Connection details are used for this run and aren’t saved by this page.</p>
+        </div>
+        <form id="check-form">
+          <p class="section-label"><span>1</span> Database connection</p>
+          <div class="form-grid">
+            <div class="field">
+              <label for="db-type">Database type</label>
+              <select id="db-type" name="db_type">
+                <option value="mysql">MySQL</option>
+                <option value="oracle">Oracle</option>
+                <option value="sqlserver">SQL Server</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="host">Host</label>
+              <input id="host" name="host" required placeholder="127.0.0.1" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="port">Port</label>
+              <input id="port" name="port" type="number" min="1" max="65535" required>
+            </div>
+            <div class="field" id="database-field">
+              <label for="database">Database <span class="optional">(optional)</span></label>
+              <input id="database" name="database" placeholder="e.g. analytics" autocomplete="off">
+            </div>
+            <div class="field" id="service-field" hidden>
+              <label for="service-name">Oracle service name</label>
+              <input id="service-name" name="service_name" placeholder="e.g. ORCLPDB1" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="username">Username</label>
+              <input id="username" name="user" required autocomplete="username" placeholder="Database user">
+            </div>
+            <div class="field">
+              <label for="password">Password</label>
+              <input id="password" name="password" type="password" required autocomplete="current-password" placeholder="••••••••">
+            </div>
+            <div class="field full" id="driver-field" hidden>
+              <label for="odbc-driver">SQL Server ODBC driver</label>
+              <input id="odbc-driver" name="odbc_driver" value="ODBC Driver 18 for SQL Server">
+            </div>
+          </div>
+
+          <div class="form-divider"></div>
+          <p class="section-label"><span>2</span> Select data</p>
+          <div class="form-grid">
+            <div class="field">
+              <label for="schema">Schema <span class="optional">(optional)</span></label>
+              <input id="schema" name="schema" placeholder="e.g. public" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="table">Table</label>
+              <input id="table" name="table" required placeholder="e.g. customers" autocomplete="off">
+            </div>
+            <div class="field full">
+              <label for="column">Column</label>
+              <input id="column" name="column" required placeholder="e.g. email" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="threshold">Minimum pass rate (%)</label>
+              <input id="threshold" name="threshold" type="number" min="0" max="100" step="0.1" value="100" required>
+            </div>
+          </div>
+          <div class="check-row">
+            <input id="check-blank" name="check_blank_strings" type="checkbox">
+            <label for="check-blank">Treat blank strings as missing<small>Also fails values containing only spaces. Oracle already treats empty strings as NULL.</small></label>
+          </div>
+          <div class="submit-row">
+            <button id="run-button" type="submit">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+              <span>Run completeness check</span>
+            </button>
+            <span class="submit-note">Results appear here after the query finishes.</span>
+          </div>
+        </form>
+      </section>
+
+      <aside>
+        <section class="card result-card" aria-labelledby="result-heading" aria-live="polite">
+          <div class="card-head">
+            <h2 id="result-heading">Check result</h2>
+            <p>Summary for your latest run</p>
+          </div>
+          <div class="result-body" id="result-body">
+            <div class="empty">
+              <div>
+                <div class="empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/><path d="m16 16 2 2 4-4"/></svg></div>
+                <strong>Ready when you are</strong>
+                <p>Configure your connection and<br>choose a column to check.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+        <p class="privacy">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>
+          Your password is sent to this API for the check and is not stored in browser storage. Use this interface only over a trusted, secure connection.
+        </p>
+      </aside>
+    </div>
+  </main>
+
+  <footer><div class="shell"><span>DQ Tool · Completeness</span><span><a href="/docs">API documentation</a></span></div></footer>
+
+  <script>
+    const form = document.getElementById('check-form');
+    const dbType = document.getElementById('db-type');
+    const port = document.getElementById('port');
+    const databaseField = document.getElementById('database-field');
+    const serviceField = document.getElementById('service-field');
+    const serviceInput = document.getElementById('service-name');
+    const driverField = document.getElementById('driver-field');
+    const runButton = document.getElementById('run-button');
+    const resultBody = document.getElementById('result-body');
+
+    const defaultPorts = { mysql: '3306', oracle: '1521', sqlserver: '1433' };
+
+    dbType.addEventListener('change', () => {
+      const oracle = dbType.value === 'oracle';
+      const sqlServer = dbType.value === 'sqlserver';
+      port.value = defaultPorts[dbType.value];
+      serviceField.hidden = !oracle;
+      serviceInput.required = oracle;
+      databaseField.hidden = oracle;
+      driverField.hidden = !sqlServer;
+    });
+
+    function showError(message) {
+      resultBody.innerHTML = `<div class="error-box" role="alert">${escapeHtml(message)}</div>`;
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[char]);
+    }
+
+    function fieldValue(name) {
+      return form.elements.namedItem(name).value.trim();
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+
+      const connection = {
+        db_type: dbType.value,
+        host: fieldValue('host'),
+        port: Number(port.value),
+        user: fieldValue('user'),
+        password: form.elements.password.value,
+      };
+      if (dbType.value === 'oracle') {
+        connection.service_name = fieldValue('service_name');
+      } else {
+        connection.database = fieldValue('database') || null;
+      }
+      if (dbType.value === 'sqlserver') {
+        connection.odbc_driver = fieldValue('odbc_driver');
+      }
+
+      const payload = {
+        connection,
+        schema: fieldValue('schema') || null,
+        table: fieldValue('table'),
+        column: fieldValue('column'),
+        check_blank_strings: form.elements.check_blank_strings.checked,
+        threshold: Number(fieldValue('threshold')),
+      };
+
+      runButton.disabled = true;
+      runButton.querySelector('span').textContent = 'Running check…';
+      resultBody.innerHTML = '<div class="empty"><div><div class="empty-icon" aria-hidden="true">…</div><strong>Querying your database</strong><p>This may take a moment.</p></div></div>';
+
+      try {
+        const response = await fetch('/checks/completeness', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          const detail = Array.isArray(data.detail)
+            ? data.detail.map((item) => `${item.loc?.slice(-1)[0] || 'Input'}: ${item.msg}`).join('; ')
+            : data.detail;
+          throw new Error(detail || `Request failed (${response.status})`);
+        }
+        renderResult(data);
+      } catch (error) {
+        showError(error instanceof TypeError
+          ? 'Could not reach the API. Check that the FastAPI server is running and try again.'
+          : error.message || 'The check failed. Review the connection and table details.');
+      } finally {
+        runButton.disabled = false;
+        runButton.querySelector('span').textContent = 'Run completeness check';
+        // Clear the password from the input and form state after every attempt.
+        form.elements.password.value = '';
+      }
+    });
+
+    function renderResult(result) {
+      const passed = result.status === 'PASS';
+      const percentage = Math.max(0, Math.min(100, Number(result.pass_rate) || 0));
+      const label = [result.table, result.column].filter(Boolean).join(' · ');
+      resultBody.innerHTML = `
+        <div class="result-title">
+          <span class="status ${passed ? 'pass' : 'fail'}">${escapeHtml(result.status)}</span>
+          <strong title="${escapeHtml(label)}">${escapeHtml(label)}</strong>
+        </div>
+        <div class="rate"><strong>${percentage.toFixed(2)}%</strong><span>complete</span></div>
+        <div class="meter" aria-label="${percentage.toFixed(2)} percent complete"><span class="${passed ? '' : 'bad'}" style="width:${percentage}%"></span></div>
+        <div class="metrics">
+          <div class="metric"><span>Total rows</span><strong>${Number(result.total_rows).toLocaleString()}</strong></div>
+          <div class="metric"><span>Valid rows</span><strong>${Number(result.valid_rows).toLocaleString()}</strong></div>
+          <div class="metric"><span>Missing</span><strong>${Number(result.failed_rows).toLocaleString()}</strong></div>
+        </div>
+        <p class="result-foot">${escapeHtml(result.check_name)} · Pass threshold ${escapeHtml(result.threshold)}%</p>`;
+    }
+  </script>
+</body>
+</html>

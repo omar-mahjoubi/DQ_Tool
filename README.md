@@ -82,7 +82,7 @@ Launch the interactive shell:
 python main.py
 ```
 
-### Run the Web API (Completeness Check Prototype)
+### Run the Web App (Completeness Check Prototype)
 
 The API reuses the existing SQLAlchemy connectors and completeness check. From the
 project root, install the web dependencies into the existing virtual environment and
@@ -94,9 +94,10 @@ python -m pip install -r requirements-web.txt
 python -m uvicorn api:app --reload
 ```
 
-Open `http://127.0.0.1:8000/docs` to try `POST /checks/completeness`. The endpoint
+Open `http://127.0.0.1:8000/` for the browser interface, or
+`http://127.0.0.1:8000/docs` to call `POST /checks/completeness` directly. The page
 accepts database connection details plus a table, column, optional schema, blank-string
-option, and pass threshold. It returns row counts and the pass/fail result as JSON.
+option, and pass threshold, then displays the row counts and pass/fail result.
 `GET /health` checks that the API process is running.
 
 Example request body:
